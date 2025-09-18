@@ -1,0 +1,558 @@
+Topic-1
+
+Установка имени и электронной почты:
+
+Эти данные используются для подписи изменений сделанных вами, что позволит отслеживать, кто и когда сделал изменения в файле:
+
+git config --global user.name "Your Name"
+git config --global user.email "your_email@whatever.com"
+
+practice:
+PS C:\Users\zhans\Desktop\lab1> git config --global user.name "zhans07"
+PS C:\Users\zhans\Desktop\lab1> git config --global user.email "z_ruslankyzy@kbtu.kz"
+
+
+Имя ветки по умолчанию:
+
+Мы будем использовать main в качестве имени ветки по умолчанию.
+
+git config --global init.defaultBranch main
+
+Корректная обработка окончаний строк: 
+git config --global core.autocrlf true
+git config --global core.safecrlf warn
+
+
+
+
+Topic-2 (Создание проекта)
+
+1. создние файла Hello World:
+mkdir work - создать новую папку
+cd work - зайти в эту папку
+touch hello.html - создать новый файл
+в файл написать "hello world"
+
+2. создание репозитория
+git init - папка становится Git-репозиторием
+Результат:
+Initialized empty Git repository in /home/alex/githowto/repositories/work/.git/
+
+3. Добавление файла в репозиторий:
+git add hello.html - добавить файл в staging area
+git commit -m "Initial commit" - сделать commit
+Результат
+$ git add hello.html
+$ git commit -m "Initial commit"
+[main (root-commit) 5836970] Initial commit
+ 1 file changed, 1 insertion(+)
+ create mode 100644 hello.html
+
+
+
+
+Topic-3 (Проверка состояния)
+
+1. Проверить состояние
+git status
+Результат может быть:
+On branch main
+nothing to commit, working tree clean
+Это значит: все файлы сохранены, изменений нет.
+
+2. Возможная ситуация
+Если вместо "main" пишется "master" →
+это старая версия Git, которая не установила
+имя ветки по умолчанию на main.
+Решение:
+git branch -m master main   ← переименовать ветку.
+
+3. Итог
+Команда git status показывает:
+- есть ли изменения
+- какие файлы готовы к commit
+- на какой ветке мы находимся
+
+
+
+
+Topic-4 (внесение изменеий)
+
+1. Изменение файла
+Открыть файл hello.html и заменить содержимое:
+<h1>Hello, World!</h1>
+
+2. Проверка состояния
+Выполнить команду:
+git status
+
+Результат:
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   hello.html
+
+3. Объяснение
+- Git показывает, что файл hello.html был изменён (modified).
+- Но изменения ещё не добавлены в репозиторий.
+- Подсказки:
+   * git add hello.html — добавить изменения в репозиторий
+   * git restore hello.html — отменить изменения
+
+4. Итог
+Команда git status позволяет отслеживать все изменения в рабочей директории:
+- какие файлы изменены
+- какие подготовлены к commit
+- какие ещё не добавлены
+
+
+
+
+Topic-5 (индексация изменеий)
+
+1. Добавление изменений
+Выполнить команду:
+git add hello.html
+
+2. Проверка состояния
+git status
+
+Результат:
+On branch main
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	modified:   hello.html
+
+3. Объяснение
+- Файл hello.html был проиндексирован (staged).
+- Git знает об изменении, но оно пока не сохранено навсегда в репозитории.
+- Следующий commit включит это изменение.
+
+4. Подсказка
+Если нужно отменить индексацию (убрать файл из staging area), использовать:
+git restore --staged hello.html
+
+5. Итог
+Индексация (staging) — это подготовка изменений к коммиту. 
+Только проиндексированные файлы попадут в commit.
+
+
+
+
+Topci-6 (Индексация и коммит)
+
+1. Важность разделения
+- В Git индексация и коммит — это два разных шага.
+- Это позволяет разделять большие изменения на несколько маленьких и понятных коммитов.
+- Аналогия: вы помыли машину и отдельно залили жидкость для стеклоомывателя. Эти действия независимы → должны быть отдельными коммитами.
+
+2. Пример
+Предположим, изменены три файла: a.html, b.html, c.html.
+
+3. Логичное разделение коммитов
+- Объединить изменения в a.html и b.html:
+  git add a.html
+  git add b.html
+  git commit -m "Changes for a and b"
+
+- Отдельно закоммитить изменения в c.html:
+  git add c.html
+  git commit -m "Unrelated change to c"
+
+4. Итог
+- Git позволяет гибко управлять тем, какие изменения войдут в конкретный коммит.
+- Это делает историю проекта более чистой и понятной.
+- Каждый коммит должен отражать одну логическую часть работы.
+
+
+
+
+Topic-7 (Коммит изменений)
+
+1. Что такое коммит
+- Коммит сохраняет проиндексированные изменения в репозитории.
+- Каждый коммит должен содержать осмысленное сообщение (описание изменений).
+
+2. Выполнение коммита
+- Если использовать флаг -m:
+  git commit -m "Комментарий"
+  → сообщение пишется сразу в командной строке.
+
+- Если без флага -m:
+  git commit
+  → Git откроет редактор для ввода сообщения.
+
+3. Порядок выбора редактора
+Git выбирает редактор в таком порядке:
+- переменная среды GIT_EDITOR
+- параметр core.editor
+- переменная среды VISUAL
+- переменная среды EDITOR
+
+Примеры:
+- По умолчанию может открыться Vim.
+- Можно настроить VS Code или другой редактор.
+
+4. Пример работы
+1) Ввести команду:
+   git commit
+2) В редакторе в первой строке написать:
+   Added h1 tag
+3) Сохранить и выйти (в Vim: ESC → :wq → Enter).
+4) Git создаст коммит:
+   [main 78433de] Added h1 tag
+    1 file changed, 1 insertion(+), 1 deletion(-)
+
+5. Проверка состояния
+После коммита выполнить:
+git status
+
+Результат:
+On branch main
+nothing to commit, working tree clean
+
+6. Итог
+- Коммит сохраняет изменения навсегда в истории проекта.
+- После успешного коммита рабочая директория становится «чистой».
+
+
+
+
+Topic-8 (Изменения, а не файлы)
+
+1. Отличие Git от других систем
+- Обычные системы контроля версий отслеживают файлы.
+- Git отслеживает изменения внутри файлов.
+- Команда git add фиксирует текущее состояние файла для будущего коммита.
+
+2. Первое изменение
+Изменить hello.html:
+<html>
+  <body>
+    <h1>Hello, World!</h1>
+  </body>
+</html>
+
+Добавить в индекс:
+git add hello.html
+
+3. Второе изменение
+Добавить секцию <head>:
+<html>
+  <head>
+  </head>
+  <body>
+    <h1>Hello, World!</h1>
+  </body>
+</html>
+
+Проверить статус:
+git status
+
+Результат:
+- hello.html указан дважды:
+   * первое изменение (теги html/body) — в индексе
+   * второе изменение (head) — ещё не в индексе
+→ если сделать commit сейчас, заголовок head не сохранится.
+
+4. Коммит первого изменения
+git commit -m "Added standard HTML page tags"
+git status
+
+Результат:
+- первое изменение сохранено
+- второе изменение остаётся «неиндексированным»
+
+5. Добавление второго изменения
+Добавить все изменения в текущей директории:
+git add .
+
+Проверить:
+git status
+→ второе изменение проиндексировано.
+
+6. Коммит второго изменения
+git commit -m "Added HTML header"
+
+Результат:
+1 file changed, 2 insertions(+)
+
+7. Итог
+- Git фиксирует изменения поэтапно.
+- Один файл может содержать одновременно проиндексированные и непроиндексированные изменения.
+- Только добавленные (staged) изменения попадают в commit.
+
+
+
+
+Topic-9 (История)
+
+1. Просмотр истории
+Команда:
+git log
+Показывает список всех коммитов с подробной информацией (хеш, автор, дата, комментарий).
+
+2. Однострочная история
+Команда:
+git log --oneline
+Выводит коммиты в одну строку: короткий хеш + комментарий.
+Примеры:
+b7614c1 Added HTML header
+46afaff Added standard HTML page tags
+78433de Added h1 tag
+5836970 Initial commit
+
+3. Управление отображением
+Примеры фильтрации:
+git log --oneline --max-count=2        # последние 2 коммита
+git log --oneline --since="5 minutes ago"  # коммиты за последние 5 минут
+git log --oneline --until="5 minutes ago"  # коммиты до указанного времени
+git log --oneline --author="Your Name"     # только от конкретного автора
+git log --oneline --all                    # все ветки
+
+4. Продвинутый просмотр
+Пример: коммиты за последние 7 дней от всех авторов:
+git log --all --pretty=format:"%h %cd %s (%an)" --since="7 days ago"
+
+5. Кастомный формат
+Удобный формат лога:
+git log --pretty=format:"%h %ad | %s%d [%an]" --date=short
+Вывод:
+b7614c1 2023-11-28 | Added HTML header (HEAD -> main) [Alexander Shvets]
+46afaff 2023-11-28 | Added standard HTML page tags [Alexander Shvets]
+78433de 2023-11-28 | Added h1 tag [Alexander Shvets]
+5836970 2023-11-28 | Initial commit [Alexander Shvets]
+
+Разбор формата:
+%h — короткий хеш коммита
+%ad — дата
+%s — комментарий
+%d — дополнения (ветки, теги)
+%an — автор
+
+6. Настройка по умолчанию
+Чтобы не писать длинные команды каждый раз:
+git config --global format.pretty '%h %ad | %s%d [%an]'
+git config --global log.date short
+
+7. Другие инструменты
+gitx (Mac)
+gitk (Windows/Linux/Mac)
+
+
+
+
+Topic-10 (Получение старых версий в Git)
+
+1. Получение хеша коммита
+Команда:
+git log
+
+Выводит список коммитов.
+Хеш коммита — это уникальный идентификатор (достаточно первых 7 символов).
+
+Пример:
+b7614c1 Added HTML header
+46afaff Added standard HTML page tags
+78433de Added h1 tag
+5836970 Initial commit
+
+2. Переход к старой версии
+Команда:
+git checkout <hash>
+Где <hash> — хеш нужного коммита.
+
+Пример:
+git checkout 5836970
+
+Результат: вы оказываетесь в состоянии detached HEAD (отключённой головы). Это значит, что вы смотрите старую версию проекта, но не находитесь в какой-либо ветке.
+
+Проверка содержимого файла:
+cat hello.html
+
+Результат:
+Hello, World!
+
+3. Возврат к актуальной версии (ветка main)
+Чтобы вернуться к последнему состоянию проекта:
+git switch main
+
+Проверка:
+cat hello.html
+
+Результат:
+<html>
+  <head>
+  </head>
+  <body>
+    <h1>Hello, World!</h1>
+  </body>
+</html>
+
+4. Важное замечание
+Раньше для переключения веток использовали git checkout.
+Теперь рекомендуется использовать:
+git switch <branch>
+main — это ветка по умолчанию.
+
+
+
+
+Topic-11 (Создание тегов версий)
+
+1. Создание тега текущей версии
+Команда:
+git tag v1
+Теперь текущий коммит отмечен как версия v1.
+Проверить можно:
+git log
+В логе появится (tag: v1).
+
+2. Создание тега для предыдущей версии
+Вместо поиска хеша можно использовать ^ или ~1, чтобы указать «предыдущий коммит».
+Команда:
+git checkout v1^
+
+Проверка содержимого файла:
+cat hello.html
+Теперь можно создать тег:
+git tag v1-beta
+
+3. Переключение по тегам
+Чтобы вернуться к нужной версии:
+git checkout v1
+git checkout v1-beta
+Можно легко прыгать между версиями.
+
+4. Список всех тегов
+Команда:
+git tag
+Пример результата:
+v1
+v1-beta
+
+5. Просмотр тегов в истории
+Команда:
+git log main --all
+В логе будут показаны коммиты с тегами (например, tag: v1 и tag: v1-beta).
+
+Теги — это «ярлыки» для важных коммитов (версий).
+Они удобнее, чем длинные хеши.
+
+
+
+
+Topic-12 ( Отмена локальных изменений (до индексации))
+
+01. Переключитесь на ветку main
+Сначала убедимся, что мы находимся в основной ветке:
+git switch main
+
+02. Измените hello.html
+Добавим в файл нежелательное изменение (например, плохой комментарий):
+hello.html
+<html>
+  <head>
+  </head>
+  <body>
+    <h1>Hello, World!</h1>
+    <!-- This is a bad comment. We want to revert it. -->
+  </body>
+</html>
+
+03. Проверьте состояние
+git status
+Результат:
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   hello.html
+no changes added to commit (use "git add" and/or "git commit -a")
+Git показывает, что hello.html изменён, но изменения не проиндексированы.
+
+04. Отмена изменений в рабочем каталоге
+Чтобы отменить изменения и вернуть файл к последнему закоммиченному состоянию:
+git restore hello.html
+
+05. Проверка результата
+git status
+Результат:
+On branch main
+nothing to commit, working tree clean
+
+Теперь рабочая директория снова чистая.
+
+Проверим содержимое файла:
+cat hello.html
+Результат:
+<html>
+  <head>
+  </head>
+  <body>
+    <h1>Hello, World!</h1>
+  </body>
+</html>
+
+Нежелательный комментарий удалён.
+Итог
+Если файл изменён, но не добавлен в индекс, изменения можно отменить командой:
+git restore <имя_файла>
+Файл вернётся к состоянию последнего коммита.
+
+
+
+
+Topic-13 ()
+
+Основные понятия
+Рабочая директория (Working Directory) – текущее состояние файлов проекта.
+Индекс (Staging area) – область, где хранятся изменения, подготовленные к коммиту.
+Коммит (Commit) – сохранённая точка в истории репозитория.
+Ход работы
+
+1. Изменение файла и индексация
+Пример: в файл hello.html добавлен ненужный комментарий.
+<html>
+  <head>
+    <!-- This is an unwanted but staged comment -->
+  </head>
+  <body>
+    <h1>Hello, World!</h1>
+  </body>
+</html>
+
+Добавляем файл в индекс:
+git add hello.html
+
+2. Проверка состояния
+git status
+Результат:
+On branch main
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	modified:   hello.html
+
+Это означает, что изменение проиндексировано и готово к коммиту.
+
+3. Отмена индексации (unstage)
+Чтобы убрать файл из индекса:
+git restore --staged hello.html
+
+Изменения в файле остаются.
+Только убирается подготовка к коммиту.
+
+4. Восстановление рабочей директории
+Чтобы вернуть файл к состоянию последнего коммита:
+git restore hello.html
+Проверяем:
+git status
+Результат:
+On branch main
+nothing to commit, working tree clean
+Файл снова совпадает с последним коммитом.
+
+Итоги
+git restore --staged <file> → убирает файл из индекса, но оставляет изменения в рабочей директории.
+git restore <file> → полностью отменяет изменения и возвращает файл к последнему коммиту.
